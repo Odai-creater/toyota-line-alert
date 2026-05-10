@@ -1,0 +1,59 @@
+service: toyota-line-alert
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ap-northeast-1
+  stage: ${opt:stage, 'prod'}
+  memorySize: 256
+  timeout: 10
+  environment:
+    ALERTS_TABLE: ${self:service}-${sls:stage}-alerts
+    LINE_SECRET_NAME: ${self:service}/${sls:stage}/line-credentials
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:Scan
+            - dynamodb:GetItem
+            - dynamodb:UpdateItem
+          Resource:
+            - !GetAtt AlertsTable.Arn
+        - Effect: Allow
+          Action:
+            - secretsmanager:GetSecretValue
+          Resource:
+            - arn:aws:secretsmanager:${aws:region}:${aws:accountId}:secret:${self:service}/${sls:stage}/line-credentials-*
+
+functions:
+  app:
+    handler: handler.handler
+    events:
+      - httpApi:
+          path: /
+          method: GET
+      - httpApi:
+          path: /alert
+          method: POST
+      - httpApi:
+          path: /alerts
+          method: GET
+      - httpApi:
+          path: /alert/{id}/resolve
+          method: PATCH
+
+resources:
+  Resources:
+    AlertsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-${sls:stage}-alerts
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: id
+            KeyType: HASH
