@@ -1,12 +1,21 @@
 {
   "name": "toyota-line-alert-service",
-  "version": "1.0.0",
-  "description": "Toyota factory production line alert notification service (on-premise)",
+  "version": "2.0.0",
+  "description": "Toyota factory production line alert notification service on AWS Lambda + API Gateway",
   "main": "app.js",
   "scripts": {
-    "start": "node -e \"const app = require('./app'); app.listen(3000, () => console.log('Running locally on port 3000'))\""
+    "deploy": "serverless deploy",
+    "remove": "serverless remove"
   },
   "dependencies": {
-    "express": "^4.18.2"
+    "@aws-sdk/client-dynamodb": "^3.700.0",
+    "@aws-sdk/client-secrets-manager": "^3.700.0",
+    "@aws-sdk/lib-dynamodb": "^3.700.0",
+    "express": "^4.18.2",
+    "serverless-http": "^3.2.0",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "serverless": "^3.39.0"
   }
 }
